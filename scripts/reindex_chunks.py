@@ -3,7 +3,7 @@
 Backfill doc_chunks for all existing documents.
 
 Usage (inside container):
-    docker exec mesh-api python /app/scripts/reindex_chunks.py
+    docker compose exec api python /app/scripts/reindex_chunks.py
 
 Loads all documents, chunks each, batch-embeds, stores in doc_chunks.
 Also updates doc_embeddings with first-chunk embedding for consistency.

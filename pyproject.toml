@@ -1,10 +1,10 @@
 [build-system]
-requires = ["setuptools>=65", "wheel"]
+requires = ["setuptools>=82.0.1", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "mesh"
-version = "1.4.0"
+name = "mesh-memory"
+version = "1.4.1"
 description = "Semantic document memory API with PostgreSQL and pgvector"
 readme = "README.md"
 license = {text = "MIT"}

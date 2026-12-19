@@ -13,6 +13,7 @@ Strategy:
 
 import asyncio
 import hashlib
+import os
 import sys
 import unittest.mock as mock
 from datetime import datetime, timezone
@@ -20,6 +21,9 @@ from typing import Any, Dict, List, Optional, Tuple
 
 import pytest
 import pytest_asyncio
+
+# mesh.main refuses to import with auth on and no keys; the tests call the API without a key.
+os.environ.setdefault("AUTH_REQUIRED", "false")
 
 # ---------------------------------------------------------------------------
 # Stub heavy optional dependencies BEFORE importing anything from the project.

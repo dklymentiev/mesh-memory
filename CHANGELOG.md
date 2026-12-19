@@ -13,6 +13,28 @@ _(nothing yet)_
 
 ---
 
+## [1.4.1] - 2026-12-18
+
+### Fixed
+- Quick start: `docker compose up -d` no longer needs an external `traefik-net` network. Traefik
+  settings live only in `docker-compose.traefik.yml`
+- Quick start: `.env.example` starts as is once `POSTGRES_PASSWORD` is set. It used to turn on
+  `AUTH_REQUIRED` with no `API_KEYS`, and the API refused to start
+- Demo mode: the `mesh_demo` database is created on first start
+- Search with filters: wrong parameter binding in chunk search
+- MCP tools accept `tags` as a string or a list
+
+### Changed
+- `api-demo` starts only when asked for: `docker compose up -d api-demo`
+- Containers have no fixed names, so Mesh runs next to other stacks on one machine
+- Dependencies updated, among them sentence-transformers 5, gunicorn 25 and python-multipart 0.0.27
+- The Python project is named `mesh-memory`
+
+### Added
+- CI: tests on Python 3.11 and 3.12, and a job that runs the README quick start and demo
+
+---
+
 ## [1.4.0] - 2026-03-17
 
 ### Added

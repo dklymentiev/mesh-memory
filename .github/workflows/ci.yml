@@ -1,0 +1,59 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Tests (Python ${{ matrix.python }})
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - run: pip install -r requirements-dev.txt
+      - run: pytest
+
+  # Runs the README on a machine that has only Docker. Until 1.4.1 the quick start and
+  # the demo both failed there, and nothing noticed.
+  quickstart:
+    name: README quick start
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure
+        run: |
+          cp .env.example .env
+          sed -i 's/^POSTGRES_PASSWORD=.*/POSTGRES_PASSWORD=ci_password/' .env
+      - name: Start
+        run: docker compose up -d --wait --wait-timeout 600
+      - name: Save and search a document
+        run: |
+          curl -fsS http://localhost:8000/health
+          curl -fsS -X PUT http://localhost:8000/ -H "Content-Type: application/json" \
+            -d '{"content": "Decided to use PostgreSQL for the project", "tags": ["type:decision"]}'
+          sleep 5
+          curl -fsS -X POST http://localhost:8000/search -H "Content-Type: application/json" \
+            -d '{"query": "which database did we choose?"}' | tee result.json
+          grep -q "Decided to use PostgreSQL" result.json
+      - name: Demo mode
+        run: |
+          docker compose up -d --wait --wait-timeout 600 api-demo
+          curl -fsS -o /dev/null http://localhost:8001/ui/map.html
+          curl -fsS -X POST http://localhost:8001/search -H "Content-Type: application/json" \
+            -d '{"query": "docker"}' | grep -q '"guid"'
+      - name: Logs
+        if: failure()
+        run: docker compose --profile demo logs --tail 100
