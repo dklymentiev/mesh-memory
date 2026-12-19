@@ -1,0 +1,37 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.dklymentiev/mesh-memory",
+  "title": "Mesh Memory",
+  "description": "Self-hosted semantic memory for AI agents: save documents, find them by meaning.",
+  "repository": {
+    "url": "https://github.com/dklymentiev/mesh-memory",
+    "source": "github"
+  },
+  "version": "1.4.2",
+  "packages": [
+    {
+      "registryType": "pypi",
+      "identifier": "mesh-memory-mcp",
+      "version": "1.4.2",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "MESH_API_URL",
+          "description": "Address of your running Mesh API",
+          "default": "http://localhost:8000"
+        },
+        {
+          "name": "MESH_API_KEY",
+          "description": "API key, if the Mesh API runs with AUTH_REQUIRED=true",
+          "isSecret": true
+        },
+        {
+          "name": "MESH_WORKSPACE",
+          "description": "Workspace to use by default"
+        }
+      ]
+    }
+  ]
+}

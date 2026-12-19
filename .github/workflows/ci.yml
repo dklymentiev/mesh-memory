@@ -48,6 +48,14 @@ jobs:
           curl -fsS -X POST http://localhost:8000/search -H "Content-Type: application/json" \
             -d '{"query": "which database did we choose?"}' | tee result.json
           grep -q "Decided to use PostgreSQL" result.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: MCP server from the built package
+        run: |
+          pip install -q build && python -m build -w && pip install -q dist/*.whl
+          mesh-memory-mcp --version
+          python tests/mcp_live_check.py
       - name: Demo mode
         run: |
           docker compose up -d --wait --wait-timeout 600 api-demo

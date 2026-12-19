@@ -1,0 +1,75 @@
+# Release: runs on a version tag (v1.4.2). Publishes the MCP server to PyPI, then its entry to the
+# official MCP Registry. Nothing here runs on a plain push.
+#
+# One-time setup outside this file: a PyPI trusted publisher for project mesh-memory-mcp, repo
+# dklymentiev/mesh-memory, workflow release.yml (no API token is stored anywhere).
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      # tests/test_mcp.py checks that every file names one version; here it must be the tag.
+      - name: Version matches the tag
+        run: |
+          py=$(python -c "import tomllib;print(tomllib.load(open('pyproject.toml','rb'))['project']['version'])")
+          test "v$py" = "$GITHUB_REF_NAME"
+      - run: pip install -q -r requirements-dev.txt
+      - run: pytest
+
+  pypi:
+    needs: check
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write # PyPI trusted publishing
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install -q build && python -m build
+      - uses: pypa/gh-action-pypi-publish@release/v1
+
+  mcp-registry:
+    needs: pypi
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write # MCP Registry login through GitHub OIDC
+      contents: read
+    env:
+      MCP_PUBLISHER_VERSION: v1.8.28
+    steps:
+      - uses: actions/checkout@v5
+      - uses: sigstore/cosign-installer@6f9f17788090df1f26f669e9d70d6ae9567deba6 # v4.1.2
+      - name: Download and verify mcp-publisher
+        run: |
+          set -euo pipefail
+          archive="mcp-publisher_linux_amd64.tar.gz"
+          base_url="https://github.com/modelcontextprotocol/registry/releases/download/${MCP_PUBLISHER_VERSION}"
+          curl -fsSL -o "$archive" "$base_url/$archive"
+          curl -fsSL -o "$archive.sigstore.json" "$base_url/$archive.sigstore.json"
+          cosign verify-blob \
+            --bundle "$archive.sigstore.json" \
+            --certificate-identity "https://github.com/modelcontextprotocol/registry/.github/workflows/release.yml@refs/tags/${MCP_PUBLISHER_VERSION}" \
+            --certificate-oidc-issuer "https://token.actions.githubusercontent.com" \
+            "$archive"
+          tar xzf "$archive" mcp-publisher
+      # The registry reads the PyPI page to verify ownership, so the version must be visible there first.
+      - name: Wait for the PyPI release
+        timeout-minutes: 10
+        run: |
+          v="${GITHUB_REF_NAME#v}"
+          until curl -fsS -o /dev/null "https://pypi.org/pypi/mesh-memory-mcp/$v/json"; do sleep 15; done
+      - run: ./mcp-publisher login github-oidc
+      - run: ./mcp-publisher publish

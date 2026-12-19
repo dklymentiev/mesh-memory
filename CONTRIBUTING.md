@@ -289,7 +289,7 @@ Do not open a public issue for security vulnerabilities. Contact the maintainers
 │   ├── map.html             # Galaxy/timeline visualization
 │   └── js/map/              # ES modules (Three.js)
 ├── scripts/                 # Development utilities
-├── mcp_server.py            # MCP server (standalone)
+├── mesh_mcp.py              # MCP server (PyPI package mesh-memory-mcp)
 ├── tests/                   # Test suite
 ├── examples/                # Usage examples
 ├── docs/                    # User documentation

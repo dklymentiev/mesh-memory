@@ -13,6 +13,22 @@ _(nothing yet)_
 
 ---
 
+## [1.4.2] - 2026-12-18
+
+### Added
+- The MCP server is a package: `uvx mesh-memory-mcp`. Setup for Claude Code, Claude Desktop, Cursor and
+  VS Code is in the README
+- The Python project is named `mesh-memory-mcp`; PyPI refuses `mesh-memory` as too similar to another
+  project
+- `server.json` and a release workflow for PyPI and the MCP Registry
+- `--version` for the MCP server
+
+### Fixed
+- The MCP server did not start with version 2 of the `mcp` library; 1.x is now required
+- `--port` and `MESH_MCP_PORT` had no effect: the server listened on 8000, the port of the API
+
+---
+
 ## [1.4.1] - 2026-12-18
 
 ### Fixed

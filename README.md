@@ -154,7 +154,7 @@ mesh search "error handling patterns" 5
 
 ### MCP integration
 
-Mesh includes an MCP server (12 tools) that works with Claude Desktop, Claude Code, and Cursor. Your AI assistant can search, save, and organize documents directly.
+Mesh includes an MCP server (13 tools) that works with Claude Desktop, Claude Code, and Cursor. Your AI assistant can search, save, and organize documents directly.
 
 ## Demo Mode
 
@@ -224,7 +224,7 @@ Served at `/ui/`:
 
 No build step. Native ES modules, baked into the Docker image.
 
-### MCP Server (12 tools)
+### MCP Server (13 tools)
 
 For Claude Desktop, Claude Code, and Cursor:
 
@@ -244,21 +244,42 @@ For Claude Desktop, Claude Code, and Cursor:
 | `mesh_tags` | List tags with counts |
 | `mesh_schema` | Show tag schema |
 
-Setup:
+**Claude Code**
+
+```bash
+claude mcp add mesh -e MESH_API_URL=http://localhost:8000 -- uvx mesh-memory-mcp
+```
+
+**Claude Desktop** (`claude_desktop_config.json`) and **Cursor** (`~/.cursor/mcp.json`)
 
 ```json
 {
   "mcpServers": {
     "mesh": {
-      "command": "python3",
-      "args": ["/path/to/mcp_server.py"],
-      "env": {
-        "MESH_API_URL": "https://your-mesh-instance.com"
-      }
+      "command": "uvx",
+      "args": ["mesh-memory-mcp"],
+      "env": { "MESH_API_URL": "http://localhost:8000" }
     }
   }
 }
 ```
+
+**VS Code** (`.vscode/mcp.json`)
+
+```json
+{
+  "servers": {
+    "mesh": {
+      "type": "stdio",
+      "command": "uvx",
+      "args": ["mesh-memory-mcp"],
+      "env": { "MESH_API_URL": "http://localhost:8000" }
+    }
+  }
+}
+```
+
+More options: [MCP server](docs/mcp-server.md).
 
 ### Workspaces (multi-tenancy)
 
@@ -624,7 +645,7 @@ scripts/                  # Dev utilities
   init-db.sh              # Database initialization
 examples/                 # Usage examples + demo seed data
   demo-seed.jsonl         # 1000 pre-generated documents
-mcp_server.py             # MCP server (12 tools)
+mesh_mcp.py               # MCP server (13 tools), PyPI package mesh-memory-mcp
 tests/                    # Test suite
 docs/                     # Documentation
 ```

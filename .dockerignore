@@ -6,6 +6,7 @@ scripts/
 __pycache__/
 docker-compose*.yml
 mcp_server.py
+mesh_mcp.py
 *.pyc
 *.pyo
 .env
