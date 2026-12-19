@@ -44,10 +44,9 @@ jobs:
           curl -fsS http://localhost:8000/health
           curl -fsS -X PUT http://localhost:8000/ -H "Content-Type: application/json" \
             -d '{"content": "Decided to use PostgreSQL for the project", "tags": ["type:decision"]}'
-          sleep 5
-          curl -fsS -X POST http://localhost:8000/search -H "Content-Type: application/json" \
-            -d '{"query": "which database did we choose?"}' | tee result.json
-          grep -q "Decided to use PostgreSQL" result.json
+          # Documents are indexed in the background, so search finds them a little later.
+          timeout 60 bash -c 'until curl -fsS -X POST http://localhost:8000/search -H "Content-Type: application/json" \
+            -d "{\"query\": \"which database did we choose?\"}" | grep "Decided to use PostgreSQL"; do sleep 2; done'
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -60,8 +59,9 @@ jobs:
         run: |
           docker compose up -d --wait --wait-timeout 600 api-demo
           curl -fsS -o /dev/null http://localhost:8001/ui/map.html
-          curl -fsS -X POST http://localhost:8001/search -H "Content-Type: application/json" \
-            -d '{"query": "docker"}' | grep -q '"guid"'
+          # The 1000 demo documents are indexed in the background after the API is healthy.
+          timeout 120 bash -c 'until curl -fsS -X POST http://localhost:8001/search -H "Content-Type: application/json" \
+            -d "{\"query\": \"docker\"}" | grep "\"guid\"" > /dev/null; do sleep 2; done'
       - name: Logs
         if: failure()
         run: docker compose --profile demo logs --tail 100

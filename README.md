@@ -171,7 +171,7 @@ open http://localhost:8001/ui/map.html
 open http://localhost:8001/ui/
 ```
 
-The demo auto-seeds on first startup when the database is empty. You can also seed manually:
+The demo auto-seeds on first startup when the database is empty. The documents are indexed in the background, so search results fill in gradually after the start. You can also seed manually:
 
 ```bash
 python scripts/seed_demo.py --api http://localhost:8001
