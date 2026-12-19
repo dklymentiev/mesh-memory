@@ -1,5 +1,6 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue.svg)](https://www.python.org/downloads/)
+[![dklymentiev/mesh-memory MCP server](https://glama.ai/mcp/servers/dklymentiev/mesh-memory/badges/score.svg)](https://glama.ai/mcp/servers/dklymentiev/mesh-memory)
 
 # Mesh Memory
 
