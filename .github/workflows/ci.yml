@@ -17,7 +17,7 @@ jobs:
         python: ["3.11", "3.12"]
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.python }}
           cache: pip
@@ -47,7 +47,7 @@ jobs:
           # Documents are indexed in the background, so search finds them a little later.
           timeout 60 bash -c 'until curl -fsS -X POST http://localhost:8000/search -H "Content-Type: application/json" \
             -d "{\"query\": \"which database did we choose?\"}" | grep "Decided to use PostgreSQL"; do sleep 2; done'
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       - name: MCP server from the built package
